@@ -212,6 +212,7 @@ fn open_setup(app: &AppHandle) {
 }
 
 /// 应用入口：桌面与安卓各自调用
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![check_server, save_server_url])
