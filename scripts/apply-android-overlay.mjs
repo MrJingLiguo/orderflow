@@ -45,20 +45,22 @@ console.log("AndroidManifest.xml 已更新");
 
 // 3) 强制 androidx.activity 1.8.2：新版本把 SavedState 恢复提前到构造函数，
 //    与 tauri 模板的 WryActivity 冲突（启动即崩溃 "SavedStateRegistry was already restored"）
+//    注意：必须追加到文件末尾（import 必须保持在最顶部）
 const gradleKts = join(gen, "app", "build.gradle.kts");
 let gradle = readFileSync(gradleKts, "utf8");
 if (!gradle.includes("androidx.activity:activity:1.8.2")) {
-  gradle = `configurations.all {
+  gradle += `
+
+configurations.all {
     resolutionStrategy {
         force("androidx.activity:activity:1.8.2")
         force("androidx.activity:activity-ktx:1.8.2")
         force("androidx.activity:activity-compose:1.8.2")
     }
 }
-
-` + gradle;
+`;
   writeFileSync(gradleKts, gradle);
-  console.log("build.gradle.kts 已添加 androidx.activity 强制版本");
+  console.log("build.gradle.kts 已追加 androidx.activity 强制版本");
 } else {
   console.log("androidx.activity 版本已固定，跳过");
 }
