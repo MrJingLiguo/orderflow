@@ -4,7 +4,9 @@
 use std::fs;
 use std::path::PathBuf;
 use std::time::Duration;
+#[cfg(desktop)]
 use tauri::menu::{Menu, MenuItem};
+#[cfg(desktop)]
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -107,6 +109,7 @@ fn set_pinned(app: &AppHandle, on: bool) {
     }
 }
 
+#[cfg(desktop)]
 fn show_main(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.unminimize();
@@ -157,6 +160,7 @@ fn rebuild_tray_menu(tray: &tauri::tray::TrayIcon, pinned: bool) {
     let _ = tray.set_menu(Some(menu));
 }
 
+#[cfg(desktop)]
 fn handle_tray_event(app: &AppHandle, id: &str) {
     match id {
         "pin" => {
