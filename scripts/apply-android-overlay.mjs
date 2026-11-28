@@ -78,6 +78,7 @@ configurations.all {
         force("androidx.activity:activity:1.8.2")
         force("androidx.activity:activity-ktx:1.8.2")
         force("androidx.activity:activity-compose:1.8.2")
+        force("androidx.savedstate:savedstate:1.2.1")
     }
 }
 `;
