@@ -14,3 +14,5 @@ desktop/dist/
 config/auth.json
 .tmp-test-data/
 .github/workflows/
+
+.cargo/
