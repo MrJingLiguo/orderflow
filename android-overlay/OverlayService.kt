@@ -141,13 +141,19 @@ class OverlayService : Service() {
         }
     }
 
+    private fun roundedBg(color: String, radiusDp: Float): android.graphics.drawable.GradientDrawable =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.parseColor(color))
+            cornerRadius = dp(radiusDp.toInt()).toFloat()
+        }
+
     private fun showBubble() {
         if (bubble != null) return
         val size = dp(56)
         val ball = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#E620241F"))
+            background = roundedBg("#EE20241F", 28f)
         }
         val count = TextView(this).apply {
             setTextColor(Color.WHITE)
@@ -305,8 +311,8 @@ class OverlayService : Service() {
         val width = minOf(dp(280), dm.widthPixels - dp(24))
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#FBFBF8"))
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = roundedBg("#FBFBF8", 16f)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
         }
         val title = TextView(this).apply {
             text = "待催办"
@@ -315,27 +321,47 @@ class OverlayService : Service() {
         }
         layout.addView(title)
 
+        // 项目选择：添加待办时必须选一个进行中的项目
+        val spinner = android.widget.Spinner(this).apply { }
+        val spinnerAdapter = android.widget.ArrayAdapter(
+            this, android.R.layout.simple_spinner_dropdown_item, mutableListOf("加载项目中…")
+        )
+        spinner.adapter = spinnerAdapter
+        layout.addView(spinner, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(40)))
+
         val scroll = ScrollView(this).apply { }
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(list)
-        layout.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(240)))
+        layout.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(210)))
 
         val input = EditText(this).apply {
-            hint = "新待办内容"
+            hint = "新待办内容（所属项目见上方选择）"
             textSize = 13f
             setSingleLine(true)
         }
         layout.addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+
+        var selectedProjectId: String? = null
+        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, pos: Int, id: Long) {
+                selectedProjectId = if (pos >= 0 && projectPairs.isNotEmpty()) projectPairs[pos].first else null
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) { }
+        }
 
         val addBtn = Button(this).apply {
             text = "添加待办"
             textSize = 13f
             setOnClickListener {
                 val text = input.text.toString().trim()
+                val pid = selectedProjectId
                 if (text.isEmpty()) return@setOnClickListener
+                if (pid == null) {
+                    Toast.makeText(this@OverlayService, "请先选择项目", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
                 Thread {
-                    val pid = firstOpenProjectId()
-                    if (pid != null && apiPost("/api/tasks", """{"projectId":"$pid","title":${JSONObject.quote(text)}}""")) {
+                    if (apiPost("/api/tasks", """{"projectId":"$pid","title":${JSONObject.quote(text)}}""")) {
                         handler.post {
                             Toast.makeText(this@OverlayService, "已添加", Toast.LENGTH_SHORT).show()
                             input.text.clear()
@@ -369,8 +395,22 @@ class OverlayService : Service() {
         Thread {
             loginAndRefresh()
             val arr = fetchTodos()
+            val projects = fetchProjects()
             handler.post {
                 list.removeAllViews()
+                // 填充项目选择器（供添加待办选择）
+                spinnerAdapter.clear()
+                if (projects.isEmpty()) {
+                    spinnerAdapter.add("（无进行中的项目）")
+                    selectedProjectId = null
+                } else {
+                    for (pair in projects) {
+                        spinnerAdapter.add(pair.second)
+                    }
+                    selectedProjectId = projects[0].first
+                    spinner.setSelection(0)
+                }
+                spinnerAdapter.notifyDataSetChanged()
                 if (arr.length() == 0) {
                     list.addView(TextView(this).apply { text = "没有未完成的待办"; textSize = 12f })
                 }
@@ -388,11 +428,18 @@ class OverlayService : Service() {
                         }
                     }
                     row.addView(btn, LinearLayout.LayoutParams(dp(56), LinearLayout.LayoutParams.WRAP_CONTENT))
-                    row.addView(TextView(this).apply {
+                    val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                    col.addView(TextView(this).apply {
                         text = t.getString("title")
                         textSize = 13f
                         setTextColor(Color.parseColor("#20241F"))
-                    }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                    })
+                    col.addView(TextView(this).apply {
+                        text = t.optString("_project", "")
+                        textSize = 10f
+                        setTextColor(Color.parseColor("#8A8F85"))
+                    })
+                    row.addView(col, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                     list.addView(row)
                 }
             }
@@ -448,6 +495,18 @@ class OverlayService : Service() {
     }
 
     private var latestTodos: JSONArray = JSONArray()
+    private var projectPairs: List<Pair<String, String>> = emptyList()
+
+    private fun fetchProjects(): List<Pair<String, String>> {
+        val (_, text) = http("GET", "/api/projects?status=open", null)
+        val arr = runCatching { JSONArray(text) }.getOrDefault(JSONArray())
+        val out = mutableListOf<Pair<String, String>>()
+        for (i in 0 until arr.length()) {
+            out.add(arr.getJSONObject(i).getString("id") to arr.getJSONObject(i).getString("name"))
+        }
+        projectPairs = out
+        return out
+    }
 
     private fun collectTodos(projects: JSONArray): JSONArray {
         val out = JSONArray()

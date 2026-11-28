@@ -4,7 +4,7 @@
   "version": "1.1.0",
   "identifier": "com.orderflow.app",
   "build": {
-    "frontendDist": "../ui"
+    "frontendDist": "../dist"
   },
   "app": {
     "withGlobalTauri": true,
