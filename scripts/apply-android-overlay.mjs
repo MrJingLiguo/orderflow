@@ -1,5 +1,7 @@
-// 把悬浮球 Kotlin 服务注入 `tauri android init` 生成的 Android 工程：
-// 1) 拷贝 OverlayService.kt  2) 补 AndroidManifest 权限与 Service 声明  3) MainActivity 自动启动悬浮球
+// 安卓端注入脚本（在 CI 的 `tauri android init` 之后运行）：
+// 1) 用完整的原生 MainActivity 覆盖模板（参照 Voltip：弃用 WebView，底部三标签原生界面）
+// 2) 拷贝悬浮球 Kotlin 服务
+// 3) AndroidManifest 补充悬浮窗/前台服务权限与 Service 声明
 // 用法：node scripts/apply-android-overlay.mjs
 import { copyFileSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
@@ -11,10 +13,16 @@ if (!existsSync(gen)) {
 }
 
 const mainSrc = join(gen, "app", "src", "main", "java", "com", "orderflow", "app");
+
+// 1) 覆盖 MainActivity：原生三标签界面（待办/记录/设置）
+copyFileSync(join(process.cwd(), "android-overlay", "MainActivity.kt"), join(mainSrc, "MainActivity.kt"));
+console.log("MainActivity.kt 已覆盖（原生界面）");
+
+// 2) 拷贝悬浮球服务
 copyFileSync(join(process.cwd(), "android-overlay", "OverlayService.kt"), join(mainSrc, "OverlayService.kt"));
 console.log("OverlayService.kt 已拷贝");
 
-// 1) AndroidManifest.xml：权限 + Service
+// 3) AndroidManifest.xml：权限 + Service
 const manifestPath = join(gen, "app", "src", "main", "AndroidManifest.xml");
 let manifest = readFileSync(manifestPath, "utf8");
 if (!manifest.includes("SYSTEM_ALERT_WINDOW")) {
@@ -42,63 +50,3 @@ if (!manifest.includes("OverlayService")) {
 }
 writeFileSync(manifestPath, manifest);
 console.log("AndroidManifest.xml 已更新");
-
-// 3) 保持 Tauri 官方模板默认的 AndroidX 依赖行为：
-//    首次崩溃的根因是 MainActivity 注入造成的 super.onCreate 双重调用（已修复），
-//    不再需要任何版本强制降级（降级反而会引发 androidx 组件间版本不一致）。
-const mainActivity = join(mainSrc, "MainActivity.kt");
-let kt = readFileSync(mainActivity, "utf8");
-if (!kt.includes("OverlayService")) {
-  kt = kt.replace(
-    /override fun onCreate\(savedInstanceState: Bundle\?\)\s*\{/,
-    `override fun onCreate(savedInstanceState: Bundle?) {
-        // 崩溃记录：任何启动异常写入 crash.txt 并弹 Toast（注册在 super 调用之前，
-        // 但注意不能在此处重复调用 super.onCreate —— 模板方法体已有一次调用）
-        val prevHandler = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            runCatching {
-                val f = java.io.File(getExternalFilesDir(null), "crash.txt")
-                f.appendText("\\n==== crash at " + System.currentTimeMillis() + " ====\\n" + android.util.Log.getStackTraceString(e))
-                android.widget.Toast.makeText(
-                    this@MainActivity,
-                    "启动出错：" + (e.message ?: e.javaClass.simpleName) + "（详情见 crash.txt）",
-                    android.widget.Toast.LENGTH_LONG
-                ).show()
-            }
-            prevHandler?.uncaughtException(t, e)
-        }
-        runCatching {
-            val prefs = getSharedPreferences("orderflow", MODE_PRIVATE)
-            if (prefs.getString("serverUrl", "").isNullOrEmpty()) {
-                val input = android.widget.EditText(this); input.hint = "http://192.168.1.10:8787"
-                val input2 = android.widget.EditText(this); input2.hint = "访问密码"
-                val layout = android.widget.LinearLayout(this).apply {
-                    orientation = android.widget.LinearLayout.VERTICAL
-                    setPadding(48, 24, 48, 0)
-                }
-                layout.addView(input)
-                layout.addView(input2)
-                android.app.AlertDialog.Builder(this)
-                    .setTitle("连接服务端")
-                    .setView(layout)
-                    .setPositiveButton("保存并启动悬浮球") { d, _ ->
-                        prefs.edit()
-                            .putString("serverUrl", input.text.toString().trim())
-                            .putString("password", input2.text.toString().trim())
-                            .apply()
-                        d.dismiss()
-                        startForegroundService(android.content.Intent(this, OverlayService::class.java))
-                    }
-                    .setNegativeButton("稍后", null)
-                    .show()
-            } else {
-                startForegroundService(android.content.Intent(this, OverlayService::class.java))
-            }
-        }`
-  );
-  writeFileSync(mainActivity, kt);
-  console.log("MainActivity.kt 已更新");
-} else {
-  console.log("MainActivity.kt 已包含悬浮球启动逻辑，跳过");
-}
-
