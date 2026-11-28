@@ -236,7 +236,7 @@ class OverlayService : Service() {
             setTextColor(Color.WHITE)
             textSize = 12f
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#CC20 241F".replace(" ", "")))
+            setBackgroundColor(Color.parseColor("#CC20241F"))
             setPadding(dp(4), dp(8), dp(4), dp(8))
         }
         val p = WindowManager.LayoutParams(
@@ -305,7 +305,7 @@ class OverlayService : Service() {
         val width = minOf(dp(280), dm.widthPixels - dp(24))
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#F2FBFBF8".replace(" ", "").let { if (length == 9) it else "#FBFBF8" }))
+            setBackgroundColor(Color.parseColor("#FBFBF8"))
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
         val title = TextView(this).apply {

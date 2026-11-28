@@ -1,4 +1,4 @@
-﻿// 把悬浮球 Kotlin 服务注入 `tauri android init` 生成的 Android 工程：
+// 把悬浮球 Kotlin 服务注入 `tauri android init` 生成的 Android 工程：
 // 1) 拷贝 OverlayService.kt  2) 补 AndroidManifest 权限与 Service 声明  3) MainActivity 自动启动悬浮球
 // 用法：node scripts/apply-android-overlay.mjs
 import { copyFileSync, readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -43,7 +43,7 @@ if (!manifest.includes("OverlayService")) {
 writeFileSync(manifestPath, manifest);
 console.log("AndroidManifest.xml 已更新");
 
-// 2) MainActivity：启动时拉起悬浮球（可从系统通知关闭）
+// 2) MainActivity：启动时拉起悬浮球（可从系统通知关闭）；首次使用弹出服务端配置对话框
 const mainActivity = join(mainSrc, "MainActivity.kt");
 let kt = readFileSync(mainActivity, "utf8");
 if (!kt.includes("OverlayService")) {
@@ -71,18 +71,15 @@ if (!kt.includes("OverlayService")) {
                             .putString("password", input2.text.toString().trim())
                             .apply()
                         d.dismiss()
-                        startForegroundService(Intent(this, OverlayService::class.java))
+                        startForegroundService(android.content.Intent(this, OverlayService::class.java))
                     }
                     .setNegativeButton("稍后", null)
                     .show()
             } else {
-                startForegroundService(Intent(this, OverlayService::class.java))
+                startForegroundService(android.content.Intent(this, OverlayService::class.java))
             }
         }`
   );
-  if (!kt.includes("import android.content.Intent")) {
-    kt = "import android.content.Intent\n" + kt;
-  }
   writeFileSync(mainActivity, kt);
   console.log("MainActivity.kt 已更新");
 } else {
