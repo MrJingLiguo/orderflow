@@ -54,8 +54,8 @@ if (!kt.includes("OverlayService")) {
         runCatching {
             val prefs = getSharedPreferences("orderflow", MODE_PRIVATE)
             if (prefs.getString("serverUrl", "").isNullOrEmpty()) {
-                val input = EditText(this); input.hint = "http://192.168.1.10:8787"
-                val input2 = EditText(this); input2.hint = "访问密码"
+                val input = android.widget.EditText(this); input.hint = "http://192.168.1.10:8787"
+                val input2 = android.widget.EditText(this); input2.hint = "访问密码"
                 val layout = android.widget.LinearLayout(this).apply {
                     orientation = android.widget.LinearLayout.VERTICAL
                     setPadding(48, 24, 48, 0)
