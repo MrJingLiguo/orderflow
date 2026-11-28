@@ -359,7 +359,9 @@ class OverlayService : Service() {
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
-            bubbleParams?.let { x = it.x; y = it.y + dp(60) }
+            // 卡片固定在屏幕内居中显示，避免贴边气泡坐标把卡片裁出屏幕
+            x = maxOf(dp(8), (dm.widthPixels - width) / 2)
+            y = dp(80)
         }
         card = layout
         wm.addView(layout, cardParams)

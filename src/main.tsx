@@ -6,6 +6,25 @@ import "./styles.css";
 
 const isTauri = "__TAURI_INTERNALS__" in window;
 
+// 错误可视化：任何 JS/Promise 错误直接显示在屏幕上，避免白屏无提示
+function showFatal(text: string) {
+  let el = document.getElementById("of-fatal");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "of-fatal";
+    el.style.cssText =
+      "position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#a33a2c;color:#fff;" +
+      "padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap;max-height:45vh;overflow:auto";
+    document.body.appendChild(el);
+  }
+  el.textContent += text + "\n";
+}
+
+if (isTauri) {
+  window.addEventListener("error", (e) => showFatal("JS错误: " + e.message));
+  window.addEventListener("unhandledrejection", (e) => showFatal("Promise错误: " + String(e.reason)));
+}
+
 /** 安卓首启设置屏：填服务端地址 + 密码，验证通过后进入应用。 */
 function MobileSetup({ onDone }: { onDone: () => void }) {
   const [url, setUrl] = useState("");
