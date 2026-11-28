@@ -78,7 +78,8 @@ configurations.all {
         force("androidx.activity:activity:1.8.2")
         force("androidx.activity:activity-ktx:1.8.2")
         force("androidx.activity:activity-compose:1.8.2")
-        force("androidx.savedstate:savedstate:1.2.1")
+        // 注意：不要固定 androidx.savedstate —— lifecycle 2.8+ 需要 savedstate 1.3，
+        // 固定 1.2.1 会导致 NoClassDefFoundError: SavedStateWriter
     }
 }
 `;
