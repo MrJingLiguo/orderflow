@@ -1,0 +1,13 @@
+services:
+  orderflow:
+    build: .
+    container_name: orderflow
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    environment:
+      - TZ=Asia/Shanghai
+      # - ORDERFLOW_EMAIL_CONFIG=/app/config/email.json

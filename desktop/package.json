@@ -1,0 +1,46 @@
+{
+  "name": "orderflow-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "订单跟进清单 · Windows 桌面小窗（置顶钉在桌面）",
+  "main": "main.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron"
+    ]
+  },
+  "build": {
+    "appId": "com.orderflow.desktop",
+    "productName": "订单跟进",
+    "files": [
+      "main.mjs",
+      "preload.cjs",
+      "../public/icons/icon-192.png"
+    ],
+    "extraResources": [],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "../public/icons/icon-512.png"
+    },
+    "portable": {
+      "artifactName": "订单跟进-桌面小窗.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "订单跟进-安装包.exe",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

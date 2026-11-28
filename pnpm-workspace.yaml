@@ -1,0 +1,6 @@
+# pnpm v12 配置（v12 不再读取 package.json 的 pnpm 字段）
+# 允许运行安装脚本的依赖：esbuild 需要 postinstall 生成平台二进制
+onlyBuiltDependencies:
+  - esbuild
+  - electron
+  - better-sqlite3

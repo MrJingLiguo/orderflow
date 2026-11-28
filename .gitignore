@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+config/email.json
+.pnpm-store/
+.tmp-dbg/
+src-tauri/target/
+src-tauri/gen/
+desktop/node_modules/
+desktop/dist/
+*.log
+.DS_Store
+
+config/auth.json
+.tmp-test-data/
+.github/workflows/

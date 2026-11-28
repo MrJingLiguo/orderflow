@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root {
+      --bg: #f2f3ee; --surface: #fbfbf8; --ink: #20241f; --ink-2: #565b53;
+      --danger: #a33a2c; --line-strong: #c9ccc2; --accent: #b97e10;
+      --radius-s: 8px; --font: "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: var(--font); background: var(--surface); color: var(--ink); margin: 0;
+      display: flex; align-items: center; justify-content: center; height: 100vh; }
+    .box { width: 340px; }
+    h1 { font-size: 17px; margin: 0 0 6px; }
+    p { font-size: 12.5px; color: var(--ink-2); margin: 0 0 14px; line-height: 1.6; }
+    input { width: 100%; padding: 10px 12px; font-size: 14px; font-family: inherit;
+      border: 1px solid var(--line-strong); border-radius: var(--radius-s); outline: none; }
+    input:focus { border-color: var(--accent); }
+    button { width: 100%; margin-top: 12px; padding: 11px; font-size: 14px; font-family: inherit;
+      background: var(--ink); color: #fbfbf8; border: none; border-radius: var(--radius-s); cursor: pointer; }
+    button:hover { background: #343a33; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    .err { color: var(--danger); font-size: 12.5px; margin-top: 10px; min-height: 17px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>订单跟进清单</h1>
+    <p>填入服务端地址即可使用，例如：<br>http://192.168.1.10:8787（本机运行填 http://127.0.0.1:8787）</p>
+    <input id="url" placeholder="http://127.0.0.1:8787" />
+    <div class="err" id="err"></div>
+    <button id="go" onclick="save()">开始使用</button>
+  </div>
+  <script>
+    const { invoke } = window.__TAURI__.core;
+    const url = document.getElementById('url');
+    const err = document.getElementById('err');
+    const btn = document.getElementById('go');
+    url.focus();
+    url.addEventListener('keydown', e => { if (e.key === 'Enter') save(); });
+    async function save() {
+      const v = url.value.trim().replace(/\/+$/, '');
+      if (!/^https?:\/\/.+/.test(v)) { err.textContent = '请填写 http:// 或 https:// 开头的地址'; return; }
+      btn.disabled = true; err.textContent = '正在连接…';
+      try {
+        const ok = await invoke('check_server', { url: v });
+        if (!ok) { err.textContent = '连接失败，请确认服务已启动且地址正确'; btn.disabled = false; return; }
+        await invoke('save_server_url', { url: v });
+        window.close(); // 主进程收到保存事件后会打开小窗并关闭本窗口
+      } catch (e) {
+        err.textContent = '内部错误：' + e;
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

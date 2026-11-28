@@ -1,0 +1,91 @@
+﻿// 把悬浮球 Kotlin 服务注入 `tauri android init` 生成的 Android 工程：
+// 1) 拷贝 OverlayService.kt  2) 补 AndroidManifest 权限与 Service 声明  3) MainActivity 自动启动悬浮球
+// 用法：node scripts/apply-android-overlay.mjs
+import { copyFileSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+
+const gen = join(process.cwd(), "src-tauri", "gen", "android");
+if (!existsSync(gen)) {
+  console.error("未找到 src-tauri/gen/android，请先运行 pnpm tauri android init");
+  process.exit(1);
+}
+
+const mainSrc = join(gen, "app", "src", "main", "java", "com", "orderflow", "app");
+copyFileSync(join(process.cwd(), "android-overlay", "OverlayService.kt"), join(mainSrc, "OverlayService.kt"));
+console.log("OverlayService.kt 已拷贝");
+
+// 1) AndroidManifest.xml：权限 + Service
+const manifestPath = join(gen, "app", "src", "main", "AndroidManifest.xml");
+let manifest = readFileSync(manifestPath, "utf8");
+if (!manifest.includes("SYSTEM_ALERT_WINDOW")) {
+  manifest = manifest.replace(
+    "</manifest>",
+    `    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+</manifest>`
+  );
+}
+if (!manifest.includes("OverlayService")) {
+  manifest = manifest.replace(
+    "</application>",
+    `            <service
+                android:name=".OverlayService"
+                android:exported="false"
+                android:foregroundServiceType="specialUse">
+                <property
+                    android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                    android:value="todo_floating_ball" />
+            </service>
+</application>`
+  );
+}
+writeFileSync(manifestPath, manifest);
+console.log("AndroidManifest.xml 已更新");
+
+// 2) MainActivity：启动时拉起悬浮球（可从系统通知关闭）
+const mainActivity = join(mainSrc, "MainActivity.kt");
+let kt = readFileSync(mainActivity, "utf8");
+if (!kt.includes("OverlayService")) {
+  kt = kt.replace(
+    /override fun onCreate\(savedInstanceState: Bundle\?\)\s*\{/,
+    `override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        runCatching {
+            val prefs = getSharedPreferences("orderflow", MODE_PRIVATE)
+            if (prefs.getString("serverUrl", "").isNullOrEmpty()) {
+                val input = EditText(this); input.hint = "http://192.168.1.10:8787"
+                val input2 = EditText(this); input2.hint = "访问密码"
+                val layout = android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    setPadding(48, 24, 48, 0)
+                }
+                layout.addView(input)
+                layout.addView(input2)
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("连接服务端")
+                    .setView(layout)
+                    .setPositiveButton("保存并启动悬浮球") { d, _ ->
+                        prefs.edit()
+                            .putString("serverUrl", input.text.toString().trim())
+                            .putString("password", input2.text.toString().trim())
+                            .apply()
+                        d.dismiss()
+                        startForegroundService(Intent(this, OverlayService::class.java))
+                    }
+                    .setNegativeButton("稍后", null)
+                    .show()
+            } else {
+                startForegroundService(Intent(this, OverlayService::class.java))
+            }
+        }`
+  );
+  if (!kt.includes("import android.content.Intent")) {
+    kt = "import android.content.Intent\n" + kt;
+  }
+  writeFileSync(mainActivity, kt);
+  console.log("MainActivity.kt 已更新");
+} else {
+  console.log("MainActivity.kt 已包含悬浮球启动逻辑，跳过");
+}
+
