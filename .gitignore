@@ -16,3 +16,5 @@ config/auth.json
 .github/workflows/
 
 .cargo/
+
+phone-screen*.png
