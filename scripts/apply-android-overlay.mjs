@@ -93,8 +93,8 @@ if (!kt.includes("OverlayService")) {
   kt = kt.replace(
     /override fun onCreate\(savedInstanceState: Bundle\?\)\s*\{/,
     `override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        // 启动崩溃记录：写入应用外部文件目录 crash.txt，并弹 Toast 提示
+        // 崩溃记录：任何启动异常写入 crash.txt 并弹 Toast（注册在 super 调用之前，
+        // 但注意不能在此处重复调用 super.onCreate —— 模板方法体已有一次调用）
         val prevHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             runCatching {
