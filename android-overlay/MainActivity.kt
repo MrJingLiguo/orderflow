@@ -181,31 +181,31 @@ class MainActivity : AppCompatActivity() {
     // ---------- 首次配置 ----------
 
     private fun showFirstSetup() {
-        val pad = dpOf(this, 20)
+        val pad = dpOf(this@MainActivity, 20)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor(C_BG))
             setPadding(pad, pad * 2, pad, pad)
         }
-        root.addView(tvOf(this, "订单跟进清单", 20f, C_INK, true))
-        root.addView(tvOf(this, "填入服务端地址即可使用，例如 http://192.168.1.10:8787", 13f, C_INK2).apply { setPadding(0, dpOf(this, 6), 0, dpOf(this, 14)) })
+        root.addView(tvOf(this@MainActivity, "订单跟进清单", 20f, C_INK, true))
+        root.addView(tvOf(this@MainActivity, "填入服务端地址即可使用，例如 http://192.168.1.10:8787", 13f, C_INK2).apply { setPadding(0, dpOf(this@MainActivity, 6), 0, dpOf(this@MainActivity, 14)) })
         val urlInput = EditText(this).apply {
             hint = "http://192.168.1.10:8787"
             setText(Api.serverUrl)
             setSingleLine(true)
             background = cardBg(this@MainActivity, "#FFFFFF", 8f)
-            setPadding(dpOf(this, 12), dpOf(this, 10), dpOf(this, 12), dpOf(this, 10))
+            setPadding(dpOf(this@MainActivity, 12), dpOf(this@MainActivity, 10), dpOf(this@MainActivity, 12), dpOf(this@MainActivity, 10))
         }
         val pwInput = EditText(this).apply {
             hint = "访问密码"
             setText(Api.password)
             setSingleLine(true)
             background = cardBg(this@MainActivity, "#FFFFFF", 8f)
-            setPadding(dpOf(this, 12), dpOf(this, 10), dpOf(this, 12), dpOf(this, 10))
+            setPadding(dpOf(this@MainActivity, 12), dpOf(this@MainActivity, 10), dpOf(this@MainActivity, 12), dpOf(this@MainActivity, 10))
         }
         root.addView(urlInput)
-        root.addView(pwInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this, 10) })
-        val msg = tvOf(this, "", 12.5f, C_INK2).apply { setPadding(0, dpOf(this, 8), 0, 0) }
+        root.addView(pwInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this@MainActivity, 10) })
+        val msg = tvOf(this@MainActivity, "", 12.5f, C_INK2).apply { setPadding(0, dpOf(this@MainActivity, 8), 0, 0) }
         root.addView(msg)
         val go = Button(this).apply {
             text = "开始使用"
@@ -233,7 +233,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        root.addView(go, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this, 12) })
+        root.addView(go, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this@MainActivity, 12) })
         setContentView(root)
     }
 
@@ -262,9 +262,9 @@ class MainActivity : AppCompatActivity() {
                 setOnClickListener { switchTab(key) }
             }
             tabButtons.add(b)
-            bar.addView(b, LinearLayout.LayoutParams(0, dpOf(this, 52), 1f))
+            bar.addView(b, LinearLayout.LayoutParams(0, dpOf(this@MainActivity, 52), 1f))
         }
-        root.addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dpOf(this, 56)))
+        root.addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dpOf(this@MainActivity, 56)))
         setContentView(root)
         switchTab("todos")
     }
@@ -285,7 +285,7 @@ class MainActivity : AppCompatActivity() {
     private val tabs = listOf("待办" to "todos", "记录" to "history", "设置" to "settings")
 
     private fun sectionTitle(text: String): TextView =
-        tvOf(this, text, 18f, C_INK, true).apply { setPadding(dpOf(this, 16), dpOf(this, 16), dpOf(this, 16), dpOf(this, 8)) }
+        tvOf(this@MainActivity, text, 18f, C_INK, true).apply { setPadding(dpOf(this@MainActivity, 16), dpOf(this@MainActivity, 16), dpOf(this@MainActivity, 16), dpOf(this@MainActivity, 8)) }
 
     private fun refreshButton(onClick: () -> Unit): Button =
         Button(this).apply {
@@ -297,9 +297,9 @@ class MainActivity : AppCompatActivity() {
     // ---------- 待办 ----------
 
     private fun showTodosTab() {
-        val pad = dpOf(this, 16)
+        val pad = dpOf(this@MainActivity, 16)
         val root = ScrollView(this).apply { setBackgroundColor(Color.parseColor(C_BG)) }
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, dpOf(this, 80)) }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, dpOf(this@MainActivity, 80)) }
         root.addView(list)
         contentFrame.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
 
@@ -308,12 +308,12 @@ class MainActivity : AppCompatActivity() {
         headerRow.addView(refreshButton { switchTab("todos") }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { gravity = Gravity.END })
         list.addView(headerRow)
 
-        val loading = tvOf(this, "加载中…", 13f, C_INK3)
+        val loading = tvOf(this@MainActivity, "加载中…", 13f, C_INK3)
         list.addView(loading)
 
         thread {
             if (!Api.ensureLogin()) {
-                runOnUiThread { list.removeAllViews(); list.addView(tvOf(this, "登录失败：请在「设置」检查服务端地址与密码", 13f, C_DANGER)) }
+                runOnUiThread { list.removeAllViews(); list.addView(tvOf(this@MainActivity, "登录失败：请在「设置」检查服务端地址与密码", 13f, C_DANGER)) }
                 return@thread
             }
             val projects = Api.projects()
@@ -321,7 +321,7 @@ class MainActivity : AppCompatActivity() {
                 list.removeAllViews()
                 list.addView(headerRow)
                 if (projects.length() == 0) {
-                    list.addView(tvOf(this, "没有进行中的项目：点「设置」旁的刷新或先在服务端新建。", 13f, C_INK3))
+                    list.addView(tvOf(this@MainActivity, "没有进行中的项目：点「设置」旁的刷新或先在服务端新建。", 13f, C_INK3))
                     return@runOnUiThread
                 }
                 var anyShown = false
@@ -337,13 +337,13 @@ class MainActivity : AppCompatActivity() {
                     val card = LinearLayout(this).apply {
                         orientation = LinearLayout.VERTICAL
                         background = cardBg(this@MainActivity)
-                        setPadding(dpOf(this, 14), dpOf(this, 12), dpOf(this, 14), dpOf(this, 12))
+                        setPadding(dpOf(this@MainActivity, 14), dpOf(this@MainActivity, 12), dpOf(this@MainActivity, 14), dpOf(this@MainActivity, 12))
                     }
-                    card.addView(tvOf(this, p.getString("name"), 16f, C_INK, true))
+                    card.addView(tvOf(this@MainActivity, p.getString("name"), 16f, C_INK, true))
                     p.optString("description", "").takeIf { it.isNotEmpty() }?.let {
-                        card.addView(tvOf(this, it, 12.5f, C_INK2).apply { setPadding(0, dpOf(this, 2), 0, 0) })
+                        card.addView(tvOf(this@MainActivity, it, 12.5f, C_INK2).apply { setPadding(0, dpOf(this@MainActivity, 2), 0, 0) })
                     }
-                    card.addView(tvOf(this, "$undone 待办 · 已完成 $done", 12f, C_INK3).apply { setPadding(0, dpOf(this, 2), 0, dpOf(this, 6)) })
+                    card.addView(tvOf(this@MainActivity, "$undone 待办 · 已完成 $done", 12f, C_INK3).apply { setPadding(0, dpOf(this@MainActivity, 2), 0, dpOf(this@MainActivity, 6)) })
                     for (j in 0 until undone.length()) {
                         val t = undone.getJSONObject(j)
                         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -352,16 +352,16 @@ class MainActivity : AppCompatActivity() {
                             textSize = 11f
                             setOnClickListener { thread { Api.completeTask(t.getString("id")); runOnUiThread { switchTab("todos") } } }
                         }
-                        row.addView(doneBtn, LinearLayout.LayoutParams(dpOf(this, 58), LinearLayout.LayoutParams.WRAP_CONTENT))
-                        row.addView(tvOf(this, t.getString("title"), 14f, C_INK), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                        row.addView(doneBtn, LinearLayout.LayoutParams(dpOf(this@MainActivity, 58), LinearLayout.LayoutParams.WRAP_CONTENT))
+                        row.addView(tvOf(this@MainActivity, t.getString("title"), 14f, C_INK), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                         card.addView(row)
                     }
                     if (done.length() > 0) {
-                        card.addView(tvOf(this, "已完成（${done.length()}）— 到「记录」查看", 12f, C_INK3).apply { setPadding(0, dpOf(this, 8), 0, 0) })
+                        card.addView(tvOf(this@MainActivity, "已完成（${done.length()}）— 到「记录」查看", 12f, C_INK3).apply { setPadding(0, dpOf(this@MainActivity, 8), 0, 0) })
                     }
-                    list.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this, 12) })
+                    list.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this@MainActivity, 12) })
                 }
-                if (!anyShown) list.addView(tvOf(this, "没有项目内容。", 13f, C_INK3))
+                if (!anyShown) list.addView(tvOf(this@MainActivity, "没有项目内容。", 13f, C_INK3))
             }
         }
     }
@@ -369,9 +369,9 @@ class MainActivity : AppCompatActivity() {
     // ---------- 记录 ----------
 
     private fun showHistoryTab() {
-        val pad = dpOf(this, 16)
+        val pad = dpOf(this@MainActivity, 16)
         val root = ScrollView(this).apply { setBackgroundColor(Color.parseColor(C_BG)) }
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, dpOf(this, 80)) }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, dpOf(this@MainActivity, 80)) }
         root.addView(list)
         contentFrame.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
 
@@ -379,12 +379,12 @@ class MainActivity : AppCompatActivity() {
         headerRow.addView(sectionTitle("已完成记录"))
         headerRow.addView(refreshButton { switchTab("history") }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { gravity = Gravity.END })
         list.addView(headerRow)
-        val loading = tvOf(this, "加载中…", 13f, C_INK3)
+        val loading = tvOf(this@MainActivity, "加载中…", 13f, C_INK3)
         list.addView(loading)
 
         thread {
             if (!Api.ensureLogin()) {
-                runOnUiThread { list.removeAllViews(); list.addView(tvOf(this, "登录失败", 13f, C_DANGER)) }
+                runOnUiThread { list.removeAllViews(); list.addView(tvOf(this@MainActivity, "登录失败", 13f, C_DANGER)) }
                 return@thread
             }
             val done = Api.completedTasks()
@@ -392,7 +392,7 @@ class MainActivity : AppCompatActivity() {
                 list.removeAllViews()
                 list.addView(headerRow)
                 if (done.length() == 0) {
-                    list.addView(tvOf(this, "还没有已完成的待办。", 13f, C_INK3))
+                    list.addView(tvOf(this@MainActivity, "还没有已完成的待办。", 13f, C_INK3))
                     return@runOnUiThread
                 }
                 for (i in 0 until done.length()) {
@@ -400,16 +400,16 @@ class MainActivity : AppCompatActivity() {
                     val card = LinearLayout(this).apply {
                         orientation = LinearLayout.VERTICAL
                         background = cardBg(this@MainActivity)
-                        setPadding(dpOf(this, 14), dpOf(this, 10), dpOf(this, 14), dpOf(this, 10))
+                        setPadding(dpOf(this@MainActivity, 14), dpOf(this@MainActivity, 10), dpOf(this@MainActivity, 14), dpOf(this@MainActivity, 10))
                     }
-                    card.addView(tvOf(this, t.getString("title"), 14f, C_INK3).apply { typeface = Typeface.DEFAULT })
-                    card.addView(tvOf(this, "项目：${t.getString("_project")} · 完成于 ${t.optString("completedAt", "").replace("T", " ").take(16)}", 11.5f, C_INK3))
+                    card.addView(tvOf(this@MainActivity, t.getString("title"), 14f, C_INK3).apply { typeface = Typeface.DEFAULT })
+                    card.addView(tvOf(this@MainActivity, "项目：${t.getString("_project")} · 完成于 ${t.optString("completedAt", "").replace("T", " ").take(16)}", 11.5f, C_INK3))
                     card.addView(Button(this).apply {
                         text = "撤销完成"
                         textSize = 11f
                         setOnClickListener { thread { Api.reopenTask(t.getString("id")); runOnUiThread { switchTab("history") } } }
-                    }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this, 4) })
-                    list.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this, 10) })
+                    }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this@MainActivity, 4) })
+                    list.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this@MainActivity, 10) })
                 }
             }
         }
@@ -418,9 +418,9 @@ class MainActivity : AppCompatActivity() {
     // ---------- 设置 ----------
 
     private fun showSettingsTab() {
-        val pad = dpOf(this, 16)
+        val pad = dpOf(this@MainActivity, 16)
         val root = ScrollView(this).apply { setBackgroundColor(Color.parseColor(C_BG)) }
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, dpOf(this, 80)) }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, dpOf(this@MainActivity, 80)) }
         root.addView(list)
         contentFrame.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
 
@@ -430,12 +430,12 @@ class MainActivity : AppCompatActivity() {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 background = cardBg(this@MainActivity)
-                setPadding(dpOf(this, 14), dpOf(this, 10), dpOf(this, 14), dpOf(this, 10))
+                setPadding(dpOf(this@MainActivity, 14), dpOf(this@MainActivity, 10), dpOf(this@MainActivity, 14), dpOf(this@MainActivity, 10))
                 setOnClickListener { onClick() }
             }
-            card.addView(tvOf(this, label, 14f, C_INK))
-            card.addView(tvOf(this, value, 12f, C_INK3))
-            list.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this, 8) })
+            card.addView(tvOf(this@MainActivity, label, 14f, C_INK))
+            card.addView(tvOf(this@MainActivity, value, 12f, C_INK3))
+            list.addView(card, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this@MainActivity, 8) })
         }
 
         row("服务端地址", Api.serverUrl) {
@@ -468,7 +468,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private companion {
+    private companion object {
         const val C_DANGER = "#A33A2C"
         fun thread(block: () -> Unit) = kotlin.concurrent.thread(block = block)
     }
