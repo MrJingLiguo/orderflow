@@ -43,51 +43,9 @@ if (!manifest.includes("OverlayService")) {
 writeFileSync(manifestPath, manifest);
 console.log("AndroidManifest.xml 已更新");
 
-// 2.5) 修补 WryActivity：androidx.activity 1.9+ 在构造函数里已恢复 SavedState，
-//      模板再把 savedInstanceState 传给 super.onCreate 会触发双重恢复崩溃。
-//      不再向下传 state（本应用无状态恢复需求），彻底绕开该崩溃。
-const wryActivity = join(
-  gen, "app", "src", "main", "java", "com", "orderflow", "app", "WryActivity.kt"
-);
-if (existsSync(wryActivity)) {
-  let wry = readFileSync(wryActivity, "utf8");
-  if (wry.includes("super.onCreate(savedInstanceState)")) {
-    wry = wry.replace(
-      "super.onCreate(savedInstanceState)",
-      "super.onCreate(null)"
-    );
-    writeFileSync(wryActivity, wry);
-    console.log("WryActivity.kt 已修补（兼容 androidx.activity 1.9+ 双重恢复）");
-  } else {
-    console.log("WryActivity.kt 无需修补（已兼容）");
-  }
-} else {
-  console.log("未找到 WryActivity.kt，跳过修补");
-}
-
-// 3) 强制 androidx.activity 1.8.2：新版本把 SavedState 恢复提前到构造函数，
-//    与 tauri 模板的 WryActivity 冲突（启动即崩溃 "SavedStateRegistry was already restored"）
-//    注意：必须追加到文件末尾（import 必须保持在最顶部）
-const gradleKts = join(gen, "app", "build.gradle.kts");
-let gradle = readFileSync(gradleKts, "utf8");
-if (!gradle.includes("androidx.activity:activity:1.8.2")) {
-  gradle += `
-
-configurations.all {
-    resolutionStrategy {
-        force("androidx.activity:activity:1.8.2")
-        force("androidx.activity:activity-ktx:1.8.2")
-        force("androidx.activity:activity-compose:1.8.2")
-        // 注意：不要固定 androidx.savedstate —— lifecycle 2.8+ 需要 savedstate 1.3，
-        // 固定 1.2.1 会导致 NoClassDefFoundError: SavedStateWriter
-    }
-}
-`;
-  writeFileSync(gradleKts, gradle);
-  console.log("build.gradle.kts 已追加 androidx.activity 强制版本");
-} else {
-  console.log("androidx.activity 版本已固定，跳过");
-}
+// 3) 保持 Tauri 官方模板默认的 AndroidX 依赖行为：
+//    首次崩溃的根因是 MainActivity 注入造成的 super.onCreate 双重调用（已修复），
+//    不再需要任何版本强制降级（降级反而会引发 androidx 组件间版本不一致）。
 const mainActivity = join(mainSrc, "MainActivity.kt");
 let kt = readFileSync(mainActivity, "utf8");
 if (!kt.includes("OverlayService")) {
