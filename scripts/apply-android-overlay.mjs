@@ -51,6 +51,20 @@ if (!kt.includes("OverlayService")) {
     /override fun onCreate\(savedInstanceState: Bundle\?\)\s*\{/,
     `override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 启动崩溃记录：写入应用外部文件目录 crash.txt，并弹 Toast 提示
+        val prevHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            runCatching {
+                val f = java.io.File(getExternalFilesDir(null), "crash.txt")
+                f.appendText("\\n==== crash at " + System.currentTimeMillis() + " ====\\n" + android.util.Log.getStackTraceString(e))
+                android.widget.Toast.makeText(
+                    this@MainActivity,
+                    "启动出错：" + (e.message ?: e.javaClass.simpleName) + "（详情见 crash.txt）",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+            prevHandler?.uncaughtException(t, e)
+        }
         runCatching {
             val prefs = getSharedPreferences("orderflow", MODE_PRIVATE)
             if (prefs.getString("serverUrl", "").isNullOrEmpty()) {
