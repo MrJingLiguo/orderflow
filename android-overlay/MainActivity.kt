@@ -125,7 +125,8 @@ object Api {
 
     fun completedTasks(): JSONArray {
         val out = JSONArray()
-        for (i in 0 until projects().length()) {
+        val projects = projects()
+        for (i in 0 until projects.length()) {
             val p = projects.getJSONObject(i)
             val tasks = tasks(p.getString("id"), true)
             for (j in 0 until tasks.length()) {
@@ -207,28 +208,26 @@ class MainActivity : AppCompatActivity() {
         root.addView(pwInput, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpOf(this@MainActivity, 10) })
         val msg = tvOf(this@MainActivity, "", 12.5f, C_INK2).apply { setPadding(0, dpOf(this@MainActivity, 8), 0, 0) }
         root.addView(msg)
-        val go = Button(this).apply {
-            text = "开始使用"
-            setOnClickListener {
-                val u = urlInput.text.toString().trim()
-                val pw = pwInput.text.toString().trim()
-                if (!u.startsWith("http")) { msg.text = "请填写 http:// 开头的地址"; msg.setTextColor(Color.parseColor(C_DANGER)); return@setOnClickListener }
-                msg.text = "正在连接…"; msg.setTextColor(Color.parseColor(C_INK2))
-                go.isEnabled = false
-                thread {
-                    Api.serverUrl = u; Api.password = pw
-                    if (Api.login()) {
-                        Api.save(this@MainActivity)
-                        runOnUiThread {
-                            startOverlay()
-                            buildUi()
-                        }
-                    } else {
-                        runOnUiThread {
-                            msg.text = "连接失败：请检查地址与访问密码"
-                            msg.setTextColor(Color.parseColor(C_DANGER))
-                            go.isEnabled = true
-                        }
+        val go = Button(this@MainActivity).apply { text = "开始使用" }
+        go.setOnClickListener {
+            val u = urlInput.text.toString().trim()
+            val pw = pwInput.text.toString().trim()
+            if (!u.startsWith("http")) { msg.text = "请填写 http:// 开头的地址"; msg.setTextColor(Color.parseColor(C_DANGER)); return@setOnClickListener }
+            msg.text = "正在连接…"; msg.setTextColor(Color.parseColor(C_INK2))
+            go.isEnabled = false
+            thread {
+                Api.serverUrl = u; Api.password = pw
+                if (Api.login()) {
+                    Api.save(this@MainActivity)
+                    runOnUiThread {
+                        startOverlay()
+                        buildUi()
+                    }
+                } else {
+                    runOnUiThread {
+                        msg.text = "连接失败：请检查地址与访问密码"
+                        msg.setTextColor(Color.parseColor(C_DANGER))
+                        go.isEnabled = true
                     }
                 }
             }
