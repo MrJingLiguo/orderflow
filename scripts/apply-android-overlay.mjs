@@ -43,6 +43,28 @@ if (!manifest.includes("OverlayService")) {
 writeFileSync(manifestPath, manifest);
 console.log("AndroidManifest.xml 已更新");
 
+// 2.5) 修补 WryActivity：androidx.activity 1.9+ 在构造函数里已恢复 SavedState，
+//      模板再把 savedInstanceState 传给 super.onCreate 会触发双重恢复崩溃。
+//      不再向下传 state（本应用无状态恢复需求），彻底绕开该崩溃。
+const wryActivity = join(
+  gen, "app", "src", "main", "java", "com", "orderflow", "app", "WryActivity.kt"
+);
+if (existsSync(wryActivity)) {
+  let wry = readFileSync(wryActivity, "utf8");
+  if (wry.includes("super.onCreate(savedInstanceState)")) {
+    wry = wry.replace(
+      "super.onCreate(savedInstanceState)",
+      "super.onCreate(null)"
+    );
+    writeFileSync(wryActivity, wry);
+    console.log("WryActivity.kt 已修补（兼容 androidx.activity 1.9+ 双重恢复）");
+  } else {
+    console.log("WryActivity.kt 无需修补（已兼容）");
+  }
+} else {
+  console.log("未找到 WryActivity.kt，跳过修补");
+}
+
 // 3) 强制 androidx.activity 1.8.2：新版本把 SavedState 恢复提前到构造函数，
 //    与 tauri 模板的 WryActivity 冲突（启动即崩溃 "SavedStateRegistry was already restored"）
 //    注意：必须追加到文件末尾（import 必须保持在最顶部）
