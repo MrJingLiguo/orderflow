@@ -51,6 +51,7 @@ class FloatingBubbleService : Service() {
     private var serverUrl = ""
     private var token = ""
     private var collapsed = false
+    private var projectPairs: List<Pair<String, String>> = emptyList()
 
     private val idleMillis by lazy {
         val v = getSharedPreferences("orderflow", MODE_PRIVATE).getString("idleSeconds", "15") ?: "15"
@@ -304,12 +305,6 @@ class FloatingBubbleService : Service() {
 
     // ---------- 待办卡片 ----------
 
-    private fun roundedBg(color: String, radiusDp: Float): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(Color.parseColor(color))
-            cornerRadius = dp(radiusDp.toInt()).toFloat()
-        }
-
     private fun toggleCard() {
         if (card != null) {
             removeIfExists(card); card = null
@@ -475,7 +470,7 @@ class FloatingBubbleService : Service() {
         getSharedPreferences("orderflow", MODE_PRIVATE).edit().putString("token", token).apply()
         val (_, ptext) = http("GET", "/api/projects?status=open", null)
         val projects = runCatching { JSONArray(ptext) }.getOrDefault(JSONArray())
-        fetchProjects(projects)
+        parseProjects(projects)
         var count = 0
         for (i in 0 until projects.length()) {
             val pid = projects.getJSONObject(i).getString("id")
@@ -492,13 +487,19 @@ class FloatingBubbleService : Service() {
     private fun getPassword(): String =
         getSharedPreferences("orderflow", MODE_PRIVATE).getString("password", "") ?: ""
 
-    private fun fetchProjects(projects: JSONArray): List<Pair<String, String>> {
+    private fun parseProjects(projects: JSONArray): List<Pair<String, String>> {
         val out = mutableListOf<Pair<String, String>>()
         for (i in 0 until projects.length()) {
             out.add(projects.getJSONObject(i).getString("id") to projects.getJSONObject(i).getString("name"))
         }
         projectPairs = out
         return out
+    }
+
+    private fun fetchProjects(): List<Pair<String, String>> {
+        val (_, text) = http("GET", "/api/projects?status=open", null)
+        val projects = runCatching { JSONArray(text) }.getOrDefault(JSONArray())
+        return parseProjects(projects)
     }
 
     private fun fetchTodos(): JSONArray {
