@@ -53,8 +53,8 @@ export function Login({ navigation }: { navigation: { replace: (route: "Tabs") =
         // 原生模块不存在或未授权悬浮窗时忽略
       }
       navigation.replace("Tabs");
-    } catch {
-      setMsg("连接失败，请检查地址和网络");
+    } catch (e) {
+      setMsg(`连接失败：${(e as Error).message}`);
       setMsgErr(true);
     } finally {
       setBusy(false);

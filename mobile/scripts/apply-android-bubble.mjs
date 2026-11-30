@@ -48,7 +48,21 @@ if (!manifest.includes("FloatingBubbleService")) {
 writeFileSync(manifestPath, manifest);
 console.log("AndroidManifest.xml 已更新");
 
-// 3) MainApplication.kt：注册原生包
+// 4) AndroidManifest.xml（main，对 release 生效）：允许明文 HTTP
+//    Android 9+ release 默认拦截 http:// 请求；app.json 的 usesCleartextTraffic 在
+//    Expo 58 的 prebuild 里不落盘，这里直接在 <application> 标签上补属性。
+const mainManifestPath = join(android, "app", "src", "main", "AndroidManifest.xml");
+let mainManifest = readFileSync(mainManifestPath, "utf8");
+if (!mainManifest.includes("usesCleartextTraffic")) {
+  mainManifest = mainManifest.replace(
+    "<application",
+    '<application android:usesCleartextTraffic="true"'
+  );
+  writeFileSync(mainManifestPath, mainManifest);
+  console.log("main AndroidManifest.xml 已允许明文 HTTP");
+} else {
+  console.log("manifest 已含 cleartext，跳过");
+}
 const mainAppPath = join(android, "app", "src", "main", "java", "com", "orderflow", "app", "MainApplication.kt");
 let mainApp = readFileSync(mainAppPath, "utf8");
 if (!mainApp.includes("OrderFlowBubblePackage")) {
