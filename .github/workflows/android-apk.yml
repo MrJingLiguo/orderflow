@@ -21,7 +21,11 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 18
+        id: node
+
+      - name: Set Node path
+        run: echo "node-path=$(which node)" >> $GITHUB_ENV
 
       - name: Install dependencies
         run: npm install
@@ -32,15 +36,19 @@ jobs:
           distribution: temurin
           java-version: 17
 
-
       - name: Expo prebuild (android)
-        run: npx expo prebuild -p android 
+        run: npx expo prebuild -p android
 
       - name: Inject floating bubble service
         run: node scripts/apply-android-bubble.mjs
 
       - name: Build debug APK
-        run: cd android && chmod +x ./gradlew && ./gradlew assembleDebug
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+        env:
+          NODE_BINARY: ${{ env.node-path }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
