@@ -60,7 +60,7 @@ class FloatingBubbleService : Service() {
 
     private val idleRunnable = Runnable { collapseToEdge() }
 
-    override fun onBind(intent: IBinder?): IBinder? = null
+    override fun onBind(intent: Intent): IBinder? = null
 
     override fun onCreate() {
         super.onCreate()
