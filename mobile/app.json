@@ -8,7 +8,8 @@
     "backgroundColor": "#f2f3f6",
     "android": {
       "package": "com.orderflow.app",
-      "versionCode": 4,
+      "versionCode": 5,
+      "usesCleartextTraffic": true,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
