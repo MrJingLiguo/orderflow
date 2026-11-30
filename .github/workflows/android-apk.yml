@@ -34,13 +34,13 @@ jobs:
 
 
       - name: Expo prebuild (android)
-        run: npx expo prebuild -p android --no-install
+        run: npx expo prebuild -p android 
 
       - name: Inject floating bubble service
         run: node scripts/apply-android-bubble.mjs
 
       - name: Build debug APK
-        run: cd android && chmod +x ./gradlew && ./gradlew assembleDebug --no-daemon
+        run: cd android && chmod +x ./gradlew && ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
