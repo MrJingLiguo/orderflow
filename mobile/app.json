@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "订单跟进",
+    "slug": "orderflow",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#f2f3f6",
+      "backgroundColorDark": "#0c0d11"
+    },
+    "android": {
+      "package": "com.orderflow.app",
+      "versionCode": 3,
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "SYSTEM_ALERT_WINDOW",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_SPECIAL_USE",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": []
+  }
+}
