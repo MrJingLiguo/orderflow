@@ -1,27 +1,40 @@
 {
   "expo": {
     "name": "订单跟进",
-    "slug": "orderflow",
+    "slug": "orderflow-mobile",
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "backgroundColor": "#f2f3f6",
-      "backgroundColorDark": "#0c0d11"
-    },
+    "backgroundColor": "#f2f3f6",
     "android": {
       "package": "com.orderflow.app",
-      "versionCode": 3,
-      "edgeToEdgeEnabled": true,
+      "versionCode": 4,
       "permissions": [
-        "INTERNET",
-        "ACCESS_NETWORK_STATE",
-        "SYSTEM_ALERT_WINDOW",
-        "FOREGROUND_SERVICE",
-        "FOREGROUND_SERVICE_SPECIAL_USE",
-        "POST_NOTIFICATIONS"
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
-    "plugins": []
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "compileSdkVersion": 37,
+            "targetSdkVersion": 36,
+            "buildArchs": ["arm64-v8a"],
+            "useLegacyPackaging": true
+          }
+        }
+      ]
+    ]
   }
 }

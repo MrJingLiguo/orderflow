@@ -1,39 +1,39 @@
 import { useEffect, useState } from "react";
-import { NativeModules, Platform, Text, View } from "react-native";
+import { NativeModules, Text, View } from "react-native";
 import { Switch } from "react-native-paper";
 
 import { getServerUrl } from "../backend/api";
 import { Card, Page, SectionTitle, TabTitle } from "../ui/kit";
 
-type BubbleModule = {
-  start: () => Promise<boolean>;
-  stop: () => Promise<boolean>;
-  status: () => Promise<{ running: boolean }>;
-};
-
-// 悬浮球原生模块（由 scripts/apply-android-bubble.mjs 注入到 prebuild 生成的安卓工程）
-const Bubble = (NativeModules.OrderFlowBubble as BubbleModule | undefined) ?? null;
-
 export function Settings() {
   const [serverUrl, setServerUrlState] = useState("");
   const [bubbleOn, setBubbleOn] = useState(false);
+  const [overlayOk, setOverlayOk] = useState(true);
+  const [hint, setHint] = useState("");
 
   useEffect(() => {
     getServerUrl().then((u) => setServerUrlState(u || "未配置"));
-    if (Bubble) {
-      Bubble.status()
-        .then((s) => setBubbleOn(s.running))
-        .catch(() => undefined);
-    }
+    NativeModules.OrderFlowBubble?.status?.()
+      .then((s: { running: boolean; overlayPermission: boolean }) => {
+        setBubbleOn(s.running);
+        setOverlayOk(s.overlayPermission);
+      })
+      .catch(() => undefined);
   }, []);
 
   const toggleBubble = async (on: boolean) => {
+    setHint("");
+    if (on && !overlayOk) {
+      setHint("请先在系统设置中允许「显示在其他应用上层」后重试");
+      return;
+    }
     setBubbleOn(on);
     try {
-      if (on) await Bubble?.start();
-      else await Bubble?.stop();
-    } catch {
+      if (on) await NativeModules.OrderFlowBubble?.start?.();
+      else await NativeModules.OrderFlowBubble?.stop?.();
+    } catch (e) {
       setBubbleOn(!on);
+      setHint(String((e as Error).message));
     }
   };
 
@@ -56,8 +56,11 @@ export function Settings() {
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 14.5 }}>显示悬浮球</Text>
             <Text style={{ fontSize: 12, color: "#8a8f85" }}>
-              在其它应用上方显示待办数量与快捷入口，需允许「显示在其他应用上层」权限。
+              {overlayOk
+                ? "在其它应用上方显示待办数量与快捷入口。"
+                : "尚未授权：请在系统设置 → 应用 → 订单跟进 → 权限中开启「显示在其他应用上层」。"}
             </Text>
+            {hint ? <Text style={{ fontSize: 12, color: "#a33a2c", marginTop: 4 }}>{hint}</Text> : null}
           </View>
           <Switch value={bubbleOn} onValueChange={(v) => void toggleBubble(v)} />
         </View>
@@ -68,7 +71,6 @@ export function Settings() {
           <Text style={{ fontSize: 14.5 }}>订单跟进清单</Text>
           <Text style={{ fontSize: 12, color: "#8a8f85" }}>
             React Native + Expo + Material Design 3 构建；数据保存在服务端。
-            {Platform.OS === "android" ? " 安卓 8.0 以上可用。" : ""}
           </Text>
         </View>
       </Card>

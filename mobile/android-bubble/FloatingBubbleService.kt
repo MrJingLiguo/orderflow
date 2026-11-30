@@ -63,11 +63,23 @@ class FloatingBubbleService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
+        // 无悬浮窗权限时不硬启动（应用内设置页会引导授权）
+        if (!android.provider.Settings.canDrawOverlays(this)) {
+            isRunning = false
+            stopSelf()
+            return
+        }
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
         startForegroundNotification()
         val prefs = getSharedPreferences("orderflow", MODE_PRIVATE)
         serverUrl = prefs.getString("serverUrl", "") ?: ""
         token = prefs.getString("token", "") ?: ""
+        if (serverUrl.isEmpty()) {
+            // 还没配置过服务端：保持前台通知，等 RN 端登录后 saveConfig 再拉数据
+            showBubble()
+            return
+        }
         showBubble()
         resetIdleTimer()
         Thread { loginAndRefresh() }.start()
@@ -79,6 +91,7 @@ class FloatingBubbleService : Service() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         handler.removeCallbacksAndMessages(null)
         removeIfExists(bubble)
         removeIfExists(card)
@@ -514,6 +527,8 @@ class FloatingBubbleService : Service() {
     companion object {
         const val ACTION_STOP = "com.orderflow.app.STOP_BUBBLE"
         const val NOTIFY_ID = 42
+        /** 供 RN 原生模块查询运行状态。 */
+        @Volatile var isRunning: Boolean = false
 
         fun start(context: android.content.Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

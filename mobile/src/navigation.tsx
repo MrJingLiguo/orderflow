@@ -3,10 +3,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { View, Text } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { useTheme } from "react-native-paper";
 
 import { History } from "./screens/History";
+import { Login } from "./screens/Login";
 import { Settings } from "./screens/Settings";
 import { Todos } from "./screens/Todos";
 
@@ -81,7 +82,8 @@ function PressableTab({
   onPress: () => void;
 }) {
   return (
-    <View
+    <Pressable
+      onPress={onPress}
       style={{
         width: 78,
         height: 48,
@@ -91,11 +93,9 @@ function PressableTab({
         backgroundColor: focused ? primaryContainer : "transparent",
       }}
     >
-      <Text onPress={onPress} style={{ color, fontSize: 13, fontWeight: focused ? "600" : "400" }}>
-        {label}
-      </Text>
-      <Ionicons name={icon as never} size={16} color={color} style={{ position: "absolute", top: 4 }} />
-    </View>
+      <Ionicons name={icon as never} size={16} color={color} />
+      <Text style={{ color, fontSize: 13, fontWeight: focused ? "600" : "400" }}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -112,11 +112,11 @@ function Tabs() {
   );
 }
 
-export function RootNavigator() {
+export function RootNavigator({ initial = "Tabs" }: { initial?: "Tabs" | "Login" }) {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator initialRouteName={initial} screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Tabs" component={Tabs} />
-      <Stack.Screen name="Login" component={require("./screens/Login").Login} />
+      <Stack.Screen name="Login" component={Login} />
     </Stack.Navigator>
   );
 }
