@@ -32,8 +32,6 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Expo prebuild (android)
         run: npx expo prebuild -p android --no-install
