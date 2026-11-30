@@ -4,40 +4,27 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-apk.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build frontend
-        run: pnpm build
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android
-
-      - name: Rust cache
-        uses: swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
+        run: npm install
 
       - name: Setup JDK
         uses: actions/setup-java@v4
@@ -45,29 +32,21 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup NDK
-        uses: nttld/setup-ndk@v1
-        id: ndk
-        with:
-          ndk-version: r27c
-          add-to-path: false
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Init Tauri Android project
-        env:
-          NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
-        run: pnpm tauri android init
+      - name: Expo prebuild (android)
+        run: npx expo prebuild -p android --no-install
 
-      - name: Inject floating ball overlay service
-        run: node scripts/apply-android-overlay.mjs
+      - name: Inject floating bubble service
+        run: node scripts/apply-android-bubble.mjs
 
       - name: Build debug APK
-        env:
-          NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
-        run: pnpm tauri android build --debug --apk --target aarch64
+        run: cd android && chmod +x ./gradlew && ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: orderflow-android
-          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          path: android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
