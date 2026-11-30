@@ -45,7 +45,7 @@ jobs:
         run: node scripts/apply-android-bubble.mjs
 
       - name: Build debug APK
-        run: cd android && chmod +x ./gradlew && ./gradlew assembleDebug --no-daemon -Dorg.gradle.jvmargs=-Xmx4g
+        run: cd android && chmod +x ./gradlew && ./gradlew assembleRelease --no-daemon -Dorg.gradle.jvmargs=-Xmx4g
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
