@@ -21,14 +21,13 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 18
-        id: node
-
-      - name: Set Node path
-        run: echo "node-path=$(which node)" >> $GITHUB_ENV
+          node-version: 20
 
       - name: Install dependencies
         run: npm install
+
+      - name: Align native deps with the SDK
+        run: npx expo install @react-native-async-storage/async-storage
 
       - name: Setup JDK
         uses: actions/setup-java@v4
@@ -36,19 +35,17 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Accept Android SDK licenses
+        run: yes | $(ls /usr/local/lib/android/sdk/cmdline-tools/*/bin/sdkmanager | head -1) --licenses > /dev/null || true
+
       - name: Expo prebuild (android)
-        run: npx expo prebuild -p android
+        run: CI=1 npx expo prebuild --platform android --clean --no-install
 
       - name: Inject floating bubble service
         run: node scripts/apply-android-bubble.mjs
 
       - name: Build debug APK
-        run: |
-          cd android
-          chmod +x ./gradlew
-          ./gradlew assembleDebug
-        env:
-          NODE_BINARY: ${{ env.node-path }}
+        run: cd android && chmod +x ./gradlew && ./gradlew assembleDebug --no-daemon -Dorg.gradle.jvmargs=-Xmx4g
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
